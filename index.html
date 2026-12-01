@@ -1496,9 +1496,10 @@
             <div class="field">
               <textarea id="senderMessage" placeholder="Message* :" required></textarea>
             </div>
-            <button type="submit" class="btn-primary">Send Message</button>
+            <button type="submit" class="btn-primary" id="sendBtn">Send Message</button>
             <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
           </form>
+          <p id="statusText"></p>
         </div>
       </div>
     </section>
@@ -1509,6 +1510,7 @@
       Copyright © <span id="year"></span> AbK. Built by Abkaruddin Saifi.
     </div>
   </footer>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1720,6 +1722,67 @@
       setTimeout(() => document.getElementById("preloader").classList.add("done"), 250);
     });
   </script>
+
+  <script type="module">
+    import { EmailService } from "./EmailService.js";
+
+    const emailService = new EmailService({
+      publicKey: "1pzPm7y13R_gUXmMQ",
+      serviceId: ":service_o2kbr6e",
+      templateId: "template_li01ouf",
+      options: {
+        blockHeadless: true,
+        limitRate: { throttle: 5000 }
+      }
+    });
+
+    const nameInput = document.getElementById("senderName");
+    const emailInput = document.getElementById("senderEmail");
+    const messageInput = document.getElementById("senderMessage");
+    const sendBtn = document.getElementById("sendBtn");
+
+    const statusText = document.getElementById("statusText");
+
+    sendBtn.addEventListener("click", async () => {
+
+
+      const nameVal = nameInput.value.trim();
+      const emailVal = emailInput.value.trim();
+      const messageVal = messageInput.value.trim();
+
+      if (!nameVal || !emailVal || !messageVal) {
+        statusText.textContent = "Please fill in all fields.";
+        return;
+      }
+
+
+      const emailPayload = {
+        from_name: nameVal,
+        reply_to: emailVal,
+        message: messageVal
+      };
+
+      sendBtn.disabled = true;
+      statusText.textContent = "Sending...";
+
+      try {
+        
+        await emailService.send(emailPayload);
+
+        statusText.textContent = "Email sent successfully!";
+        nameInput.value = "";
+        emailInput.value = "";
+        messageInput.value = "";
+      } catch (err) {
+        statusText.textContent = "Failed to send email.";
+        console.error(err);
+      } finally {
+        sendBtn.disabled = false;
+      }
+    });
+  </script>
+
+  
 </body>
 
 </html>
