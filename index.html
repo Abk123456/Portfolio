@@ -1456,7 +1456,7 @@
             <div class="info-row">
               <div class="info-label">Email</div>
               <div class="info-value">
-                <a href="mailto:Abksaifi.ites@gmail.com">abkarsaifi786@gmail.com</a>
+                 <span>abkarsaifi786@gmail.com</span>
               </div>
             </div>
             <div class="info-row">
@@ -1723,64 +1723,59 @@
     });
   </script>
 
-  <script type="module">
-    import { EmailService } from "./EmailService.js";
+ <script type="module">
+  import { EmailService } from "./assets/EmailService.js";
 
-    const emailService = new EmailService({
-      publicKey: "1pzPm7y13R_gUXmMQ",
-      serviceId: ":service_o2kbr6e",
-      templateId: "template_li01ouf",
-      options: {
-        blockHeadless: true,
-        limitRate: { throttle: 5000 }
-      }
-    });
+  const emailService = new EmailService({
+    publicKey: "1pzPm7y13R_gUXmMQ",
+    serviceId: "service_o2kbr6e",
+    templateId: "template_li01ouf",
+    options: {
+      blockHeadless: true,
+      limitRate: { throttle: 5000 }
+    }
+  });
 
-    const nameInput = document.getElementById("senderName");
-    const emailInput = document.getElementById("senderEmail");
-    const messageInput = document.getElementById("senderMessage");
-    const sendBtn = document.getElementById("sendBtn");
+  const nameInput = document.getElementById("senderName");
+  const emailInput = document.getElementById("senderEmail");
+  const messageInput = document.getElementById("senderMessage");
+  const sendBtn = document.getElementById("sendBtn");
+  const statusText = document.getElementById("statusText");
 
-    const statusText = document.getElementById("statusText");
+  sendBtn.addEventListener("click", async () => {
+    const nameVal = nameInput.value.trim();
+    const emailVal = emailInput.value.trim();
+    const messageVal = messageInput.value.trim();
 
-    sendBtn.addEventListener("click", async () => {
+    if (!nameVal || !emailVal || !messageVal) {
+      statusText.textContent = "Please fill in all fields.";
+      return;
+    }
 
+    const emailPayload = {
+      from_name: nameVal,
+      reply_to: emailVal,
+      message: messageVal
+    };
 
-      const nameVal = nameInput.value.trim();
-      const emailVal = emailInput.value.trim();
-      const messageVal = messageInput.value.trim();
+    sendBtn.disabled = true;
+    statusText.textContent = "Sending...";
 
-      if (!nameVal || !emailVal || !messageVal) {
-        statusText.textContent = "Please fill in all fields.";
-        return;
-      }
+    try {
+      await emailService.send(emailPayload);
 
-
-      const emailPayload = {
-        from_name: nameVal,
-        reply_to: emailVal,
-        message: messageVal
-      };
-
-      sendBtn.disabled = true;
-      statusText.textContent = "Sending...";
-
-      try {
-        
-        await emailService.send(emailPayload);
-
-        statusText.textContent = "Email sent successfully!";
-        nameInput.value = "";
-        emailInput.value = "";
-        messageInput.value = "";
-      } catch (err) {
-        statusText.textContent = "Failed to send email.";
-        console.error(err);
-      } finally {
-        sendBtn.disabled = false;
-      }
-    });
-  </script>
+      statusText.textContent = "Email sent successfully!";
+      nameInput.value = "";
+      emailInput.value = "";
+      messageInput.value = "";
+    } catch (err) {
+      statusText.textContent = "Failed to send email.";
+      console.error(err);
+    } finally {
+      sendBtn.disabled = false;
+    }
+  });
+</script>
 
   
 </body>

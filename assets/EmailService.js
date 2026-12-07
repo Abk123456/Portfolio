@@ -8,14 +8,14 @@ export class EmailService {
       throw new Error("EmailJS SDK not found. Load @emailjs/browser before EmailService.js.");
     }
 
-    this.publicKey = publicKey;
-    this.serviceId = serviceId;
-    this.templateId = templateId;
+    this.publicKey = publicKey.trim();
+    this.serviceId = serviceId.trim();
+    this.templateId = templateId.trim();
     this.options = options;
 
     window.emailjs.init({
       publicKey: this.publicKey,
-      ...this.options
+      ...this.options,
     });
   }
 
@@ -26,9 +26,8 @@ export class EmailService {
       dataObject,
       {
         publicKey: this.publicKey,
-        ...this.options
+        ...this.options,
       }
     );
   }
 }
-
