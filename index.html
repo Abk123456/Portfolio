@@ -1096,7 +1096,7 @@
               </a>
 
               <a class="connect-pill whatsapp"
-                href="https://wa.me/919654005310?text=Hi%20Abkaruddin%2C%20I%20visited%20your%20portfolio%20and%20would%20like%20to%20connect."
+                href="https://wa.me/919654005310"
                 target="_blank" rel="noopener noreferrer">
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path
@@ -1499,7 +1499,7 @@
               </a>
 
               <a class="social-connect-btn whatsapp"
-                href="https://wa.me/919654005310?text=Hi%20Abkaruddin%2C%20I%20would%20like%20to%20connect."
+                href="https://wa.me/919654005310"
                 target="_blank" rel="noopener noreferrer">
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path
@@ -1766,8 +1766,15 @@
   const sendBtn = document.getElementById("sendBtn");
   const statusText = document.getElementById("statusText");
 
-  function setStatus(message, type) {
-    statusText.textContent = message;
+  const WHATSAPP_URL = "https://wa.me/919654005310?text=Hi%20Abkaruddin%2C%20I%20visited%20your%20portfolio%20and%20would%20like%20to%20connect.";
+  const LINKEDIN_URL = "https://www.linkedin.com/in/abkaruddin-saifi-0221721b2";
+
+  function setStatus(message, type, isHtml = false) {
+    if (isHtml) {
+      statusText.innerHTML = message;
+    } else {
+      statusText.textContent = message;
+    }
     statusText.className = `status-message ${type}`;
   }
 
@@ -1798,7 +1805,11 @@
       emailInput.value = "";
       messageInput.value = "";
     } catch (err) {
-      setStatus("Failed to send email.", "error");
+      setStatus(
+        `Failed to send email. Please connect via <a href="${WHATSAPP_URL}" target="_blank" rel="noopener noreferrer">WhatsApp</a> or <a href="${LINKEDIN_URL}" target="_blank" rel="noopener noreferrer">LinkedIn</a>.`,
+        "error",
+        true
+      );
       console.error(err);
     } finally {
       sendBtn.disabled = false;
