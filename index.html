@@ -999,6 +999,30 @@
         display: block;
       }
     }
+
+
+    
+
+
+    .status-message {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.status-message.sending {
+  color: #6b7280; /* Neutral gray while sending */
+}
+
+.status-message.success {
+  color: #16a34a; /* Green for success */
+}
+
+.status-message.error {
+  color: #dc2626; /* Red for error */
+}
+
   </style>
 </head>
 
@@ -1723,7 +1747,7 @@
     });
   </script>
 
- <script type="module">
+<script type="module">
   import { EmailService } from "./assets/EmailService.js";
 
   const emailService = new EmailService({
@@ -1742,13 +1766,18 @@
   const sendBtn = document.getElementById("sendBtn");
   const statusText = document.getElementById("statusText");
 
+  function setStatus(message, type) {
+    statusText.textContent = message;
+    statusText.className = `status-message ${type}`;
+  }
+
   sendBtn.addEventListener("click", async () => {
     const nameVal = nameInput.value.trim();
     const emailVal = emailInput.value.trim();
     const messageVal = messageInput.value.trim();
 
     if (!nameVal || !emailVal || !messageVal) {
-      statusText.textContent = "Please fill in all fields.";
+      setStatus("Please fill in all fields.", "error");
       return;
     }
 
@@ -1759,24 +1788,23 @@
     };
 
     sendBtn.disabled = true;
-    statusText.textContent = "Sending...";
+    setStatus("Sending...", "sending");
 
     try {
       await emailService.send(emailPayload);
 
-      statusText.textContent = "Email sent successfully!";
+      setStatus("Email sent successfully!", "success");
       nameInput.value = "";
       emailInput.value = "";
       messageInput.value = "";
     } catch (err) {
-      statusText.textContent = "Failed to send email.";
+      setStatus("Failed to send email.", "error");
       console.error(err);
     } finally {
       sendBtn.disabled = false;
     }
   });
 </script>
-
   
 </body>
 
